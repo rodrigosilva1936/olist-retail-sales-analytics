@@ -11,8 +11,8 @@
   DTS:LocaleID="2070"
   DTS:ObjectName="Package1"
   DTS:PackageType="5"
-  DTS:VersionBuild="4"
-  DTS:VersionGUID="{A5AD8964-C92A-41AD-90A3-3C0256681B84}">
+  DTS:VersionBuild="5"
+  DTS:VersionGUID="{3C9104DE-B9EC-4476-901A-B4ACBD593123}">
   <DTS:Property
     DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
@@ -284,21 +284,21 @@
                       cachedDataType="wstr"
                       cachedLength="100"
                       cachedName="product_category_name"
-                      externalMetadataColumnId="Package\Load_OrderPayments\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[product_catgory_name]"
+                      externalMetadataColumnId="Package\Load_OrderPayments\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[product_category_name]"
                       lineageId="Package\Load_OrderPayments\Flat File Source.Outputs[Flat File Source Output].Columns[product_category_name]" />
                   </inputColumns>
                   <externalMetadataColumns
                     isUsed="True">
                     <externalMetadataColumn
-                      refId="Package\Load_OrderPayments\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[product_catgory_name]"
-                      dataType="wstr"
-                      length="100"
-                      name="product_catgory_name" />
-                    <externalMetadataColumn
                       refId="Package\Load_OrderPayments\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[product_category_name_english]"
                       dataType="wstr"
                       length="150"
                       name="product_category_name_english" />
+                    <externalMetadataColumn
+                      refId="Package\Load_OrderPayments\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[product_category_name]"
+                      dataType="wstr"
+                      length="100"
+                      name="product_category_name" />
                   </externalMetadataColumns>
                 </input>
               </inputs>
@@ -417,13 +417,13 @@
       <GraphLayout
         Capacity="4" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml">
         <NodeLayout
-          Size="151.2,41.6"
-          Id="Package\Load_OrderPayments\Flat File Source"
-          TopLeft="512.166638983622,72.2333328692781" />
-        <NodeLayout
           Size="171.2,41.6"
           Id="Package\Load_OrderPayments\OLE DB Destination"
           TopLeft="499.666641305719,199.299998860955" />
+        <NodeLayout
+          Size="151.2,41.6"
+          Id="Package\Load_OrderPayments\Flat File Source"
+          TopLeft="512.166638983622,72.2333328692781" />
         <EdgeLayout
           Id="Package\Load_OrderPayments.Paths[Flat File Source Output]"
           TopLeft="586.51664014467,113.833332869278">

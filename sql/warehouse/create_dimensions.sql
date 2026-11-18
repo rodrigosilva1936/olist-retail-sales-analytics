@@ -12,3 +12,15 @@ CREATE TABLE dw.DimCustomer (
 	State NVARCHAR(10))
 ;
 
+CREATE TABLE dw.DimProduct (
+	Productkey INT IDENTITY(1,1) PRIMARY KEY,
+	ProductID NVARCHAR(50) NOT NULL UNIQUE,
+	CategoryName NVARCHAR(100),
+	CategoryNameEnglish NVARCHAR(100),
+	WeightGrams DECIMAL(10,2),
+	LengthCm DECIMAL (10,2),
+	HeightCm DECIMAL (10,2),
+	WidthCm DECIMAL (10,2))
+
+;
+

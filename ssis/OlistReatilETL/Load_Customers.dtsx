@@ -11,8 +11,8 @@
   DTS:LocaleID="2070"
   DTS:ObjectName="Load_Customers"
   DTS:PackageType="5"
-  DTS:VersionBuild="9"
-  DTS:VersionGUID="{9BE83C31-1C8D-4596-ABB5-5E3634720659}">
+  DTS:VersionBuild="10"
+  DTS:VersionGUID="{0F14EBF8-ACF7-4F62-AF99-2BBD1583F81F}">
   <DTS:Property
     DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
@@ -429,6 +429,13 @@
                       cachedName="&quot;customer_state&quot;"
                       externalMetadataColumnId="Package\Load_Customers\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[customer_state]"
                       lineageId="Package\Load_Customers\Flat File Source.Outputs[Flat File Source Output].Columns[&quot;customer_state&quot;]" />
+                    <inputColumn
+                      refId="Package\Load_Customers\OLE DB Destination.Inputs[OLE DB Destination Input].Columns[&quot;customer_unique_id&quot;]"
+                      cachedDataType="wstr"
+                      cachedLength="50"
+                      cachedName="&quot;customer_unique_id&quot;"
+                      externalMetadataColumnId="Package\Load_Customers\OLE DB Destination.Inputs[OLE DB Destination Input].ExternalColumns[customer_unique_id]"
+                      lineageId="Package\Load_Customers\Flat File Source.Outputs[Flat File Source Output].Columns[&quot;customer_unique_id&quot;]" />
                   </inputColumns>
                   <externalMetadataColumns
                     isUsed="True">
