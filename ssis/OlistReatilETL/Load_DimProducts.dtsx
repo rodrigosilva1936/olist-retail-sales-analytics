@@ -11,8 +11,8 @@
   DTS:LocaleID="2070"
   DTS:ObjectName="Load_DimProducts"
   DTS:PackageType="5"
-  DTS:VersionBuild="13"
-  DTS:VersionGUID="{AC01A28F-4075-4E3B-A135-A6ACE29AADCE}">
+  DTS:VersionBuild="17"
+  DTS:VersionGUID="{17449EC1-D8C2-4D63-83BE-CA3DE7EF6725}">
   <DTS:Property
     DTS:Name="PackageFormatVersion">8</DTS:Property>
   <DTS:ConnectionManagers>
@@ -287,13 +287,6 @@
                       externalMetadataColumnId="Package\Data Flow Task\Dim Products.Inputs[OLE DB Destination Input].ExternalColumns[ProductID]"
                       lineageId="Package\Data Flow Task\Staging Products.Outputs[OLE DB Source Output].Columns[product_id]" />
                     <inputColumn
-                      refId="Package\Data Flow Task\Dim Products.Inputs[OLE DB Destination Input].Columns[product_category_name]"
-                      cachedDataType="wstr"
-                      cachedLength="50"
-                      cachedName="product_category_name"
-                      externalMetadataColumnId="Package\Data Flow Task\Dim Products.Inputs[OLE DB Destination Input].ExternalColumns[CategoryName]"
-                      lineageId="Package\Data Flow Task\Staging Products.Outputs[OLE DB Source Output].Columns[product_category_name]" />
-                    <inputColumn
                       refId="Package\Data Flow Task\Dim Products.Inputs[OLE DB Destination Input].Columns[WeightConverted]"
                       cachedDataType="numeric"
                       cachedName="WeightConverted"
@@ -332,6 +325,13 @@
                       cachedName="CategoryEnglish100"
                       externalMetadataColumnId="Package\Data Flow Task\Dim Products.Inputs[OLE DB Destination Input].ExternalColumns[CategoryNameEnglish]"
                       lineageId="Package\Data Flow Task\Treating NULL values.Outputs[Derived Column Output].Columns[CategoryEnglish100]" />
+                    <inputColumn
+                      refId="Package\Data Flow Task\Dim Products.Inputs[OLE DB Destination Input].Columns[CategoryNameEnglish]"
+                      cachedDataType="wstr"
+                      cachedLength="150"
+                      cachedName="CategoryNameEnglish"
+                      externalMetadataColumnId="Package\Data Flow Task\Dim Products.Inputs[OLE DB Destination Input].ExternalColumns[CategoryName]"
+                      lineageId="Package\Data Flow Task\Lookup Category Translation.Outputs[Lookup Match Output].Columns[CategoryNameEnglish]" />
                   </inputColumns>
                   <externalMetadataColumns
                     isUsed="True">
@@ -511,7 +511,7 @@ where [refTable].[product_category_name] = ?</property>
                 <output
                   refId="Package\Data Flow Task\Lookup Category Translation.Outputs[Lookup Match Output]"
                   errorOrTruncationOperation="Lookup"
-                  errorRowDisposition="FailComponent"
+                  errorRowDisposition="IgnoreFailure"
                   exclusionGroup="1"
                   name="Lookup Match Output"
                   synchronousInputId="Package\Data Flow Task\Lookup Category Translation.Inputs[Lookup Input]">
@@ -953,11 +953,36 @@ where [refTable].[product_category_name] = ?</property>
                       </properties>
                     </inputColumn>
                     <inputColumn
-                      refId="Package\Data Flow Task\Treating NULL values.Inputs[Derived Column Input].Columns[CategoryNameEnglish]"
+                      refId="Package\Data Flow Task\Treating NULL values.Inputs[Derived Column Input].Columns[CategoryNameClean]"
                       cachedDataType="wstr"
                       cachedLength="150"
                       cachedName="CategoryNameEnglish"
-                      lineageId="Package\Data Flow Task\Lookup Category Translation.Outputs[Lookup Match Output].Columns[CategoryNameEnglish]" />
+                      errorOrTruncationOperation="Computation"
+                      errorRowDisposition="FailComponent"
+                      lineageId="Package\Data Flow Task\Lookup Category Translation.Outputs[Lookup Match Output].Columns[CategoryNameEnglish]"
+                      name="CategoryNameClean"
+                      truncationRowDisposition="FailComponent"
+                      usageType="readWrite">
+                      <properties>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Expression"
+                          name="Expression">[ISNULL](#{Package\Data Flow Task\Staging Products.Outputs[OLE DB Source Output].Columns[product_category_name]}) || [TRIM](#{Package\Data Flow Task\Staging Products.Outputs[OLE DB Source Output].Columns[product_category_name]}) == "" ? NULL(DT_WSTR,100) : (DT_WSTR,100)[TRIM](#{Package\Data Flow Task\Staging Products.Outputs[OLE DB Source Output].Columns[product_category_name]})</property>
+                        <property
+                          containsID="true"
+                          dataType="System.String"
+                          description="Derived Column Friendly Expression"
+                          expressionType="Notify"
+                          name="FriendlyExpression">ISNULL(product_category_name) || TRIM(product_category_name) == "" ? NULL(DT_WSTR,100) : (DT_WSTR,100)TRIM(product_category_name)</property>
+                      </properties>
+                    </inputColumn>
+                    <inputColumn
+                      refId="Package\Data Flow Task\Treating NULL values.Inputs[Derived Column Input].Columns[product_category_name]"
+                      cachedDataType="wstr"
+                      cachedLength="50"
+                      cachedName="product_category_name"
+                      lineageId="Package\Data Flow Task\Staging Products.Outputs[OLE DB Source Output].Columns[product_category_name]" />
                   </inputColumns>
                   <externalMetadataColumns />
                 </input>
@@ -990,7 +1015,7 @@ where [refTable].[product_category_name] = ?</property>
                           dataType="System.String"
                           description="Derived Column Friendly Expression"
                           expressionType="Notify"
-                          name="FriendlyExpression">(DT_WSTR,100)CategoryNameEnglish</property>
+                          name="FriendlyExpression">(DT_WSTR,100)CategoryNameClean</property>
                       </properties>
                     </outputColumn>
                   </outputColumns>
@@ -1126,13 +1151,69 @@ where [refTable].[product_category_name] = ?</property>
       <GraphLayout
         Capacity="16" xmlns="clr-namespace:Microsoft.SqlServer.IntegrationServices.Designer.Model.Serialization;assembly=Microsoft.SqlServer.IntegrationServices.Graph" xmlns:mssgle="clr-namespace:Microsoft.SqlServer.Graph.LayoutEngine;assembly=Microsoft.SqlServer.Graph" xmlns:assembly="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:mssgm="clr-namespace:Microsoft.SqlServer.Graph.Model;assembly=Microsoft.SqlServer.Graph">
         <NodeLayout
+          Size="157.6,41.6"
+          Id="Package\Data Flow Task\Staging Products"
+          TopLeft="518.833305286038,68.7666662267182" />
+        <NodeLayout
+          Size="140.8,41.6"
+          Id="Package\Data Flow Task\Dim Products"
+          TopLeft="526.333308154511,482.366663767828" />
+        <NodeLayout
           Size="212,41.6"
           Id="Package\Data Flow Task\Lookup Category Translation"
           TopLeft="490.499975139897,190.633332254556" />
         <NodeLayout
-          Size="157.6,41.6"
-          Id="Package\Data Flow Task\Staging Products"
-          TopLeft="518.833305286038,68.7666662267182" />
+          Size="179.2,41.6"
+          Id="Package\Data Flow Task\Treating NULL values"
+          TopLeft="508.833307471541,288.566664906873" />
+        <NodeLayout
+          Size="156,41.6"
+          Id="Package\Data Flow Task\Data Conversion"
+          TopLeft="522.999971725048,374.699997432629" />
+        <EdgeLayout
+          Id="Package\Data Flow Task.Paths[Derived Column Output]"
+          TopLeft="599.716639598295,330.166664906873">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,44.5333325257566"
+              Start="0,0"
+              End="0,37.0333325257566">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,37.0333325257566" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
+        <EdgeLayout
+          Id="Package\Data Flow Task.Paths[Data Conversion Output]"
+          TopLeft="598.86663993978,416.299997432629">
+          <EdgeLayout.Curve>
+            <mssgle:Curve
+              StartConnector="{assembly:Null}"
+              EndConnector="0,66.0666663351987"
+              Start="0,0"
+              End="0,58.5666663351987">
+              <mssgle:Curve.Segments>
+                <mssgle:SegmentCollection
+                  Capacity="5">
+                  <mssgle:LineSegment
+                    End="0,58.5666663351987" />
+                </mssgle:SegmentCollection>
+              </mssgle:Curve.Segments>
+            </mssgle:Curve>
+          </EdgeLayout.Curve>
+          <EdgeLayout.Labels>
+            <EdgeLabelCollection />
+          </EdgeLayout.Labels>
+        </EdgeLayout>
         <EdgeLayout
           Id="Package\Data Flow Task.Paths[OLE DB Source Output]"
           TopLeft="597.066640212968,110.366666226718">
@@ -1155,14 +1236,6 @@ where [refTable].[product_category_name] = ?</property>
             <EdgeLabelCollection />
           </EdgeLayout.Labels>
         </EdgeLayout>
-        <NodeLayout
-          Size="156,41.6"
-          Id="Package\Data Flow Task\Data Conversion"
-          TopLeft="522.999971725048,374.699997432629" />
-        <NodeLayout
-          Size="179.2,41.6"
-          Id="Package\Data Flow Task\Treating NULL values"
-          TopLeft="508.833307471541,288.566664906873" />
         <EdgeLayout
           Id="Package\Data Flow Task.Paths[Lookup Match Output]"
           TopLeft="597.466641305719,232.233332254556">
@@ -1187,80 +1260,9 @@ where [refTable].[product_category_name] = ?</property>
               RelativePosition="Any" />
           </EdgeLayout.Labels>
         </EdgeLayout>
-        <EdgeLayout
-          Id="Package\Data Flow Task.Paths[Derived Column Output]"
-          TopLeft="599.716639598295,330.166664906873">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="0,44.5333325257566"
-              Start="0,0"
-              End="0,37.0333325257566">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,37.0333325257566" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
-        <NodeLayout
-          Size="140.8,41.6"
-          Id="Package\Data Flow Task\Dim Products"
-          TopLeft="526.333308154511,482.366663767828" />
-        <EdgeLayout
-          Id="Package\Data Flow Task.Paths[Data Conversion Output]"
-          TopLeft="598.86663993978,416.299997432629">
-          <EdgeLayout.Curve>
-            <mssgle:Curve
-              StartConnector="{assembly:Null}"
-              EndConnector="0,66.0666663351987"
-              Start="0,0"
-              End="0,58.5666663351987">
-              <mssgle:Curve.Segments>
-                <mssgle:SegmentCollection
-                  Capacity="5">
-                  <mssgle:LineSegment
-                    End="0,58.5666663351987" />
-                </mssgle:SegmentCollection>
-              </mssgle:Curve.Segments>
-            </mssgle:Curve>
-          </EdgeLayout.Curve>
-          <EdgeLayout.Labels>
-            <EdgeLabelCollection />
-          </EdgeLayout.Labels>
-        </EdgeLayout>
       </GraphLayout>
     </LayoutInfo>
   </TaskHost>
-  <PipelineComponentMetadata
-    design-time-name="Package\Data Flow Task\Lookup Category Translation">
-    <Properties>
-      <Property>
-        <Name>OverwriteParamsSQLProp</Name>
-        <Value
-          type="q2:boolean">false</Value>
-      </Property>
-      <Property>
-        <Name>UsedTableName</Name>
-        <Value
-          type="q3:string">[stg].[Product_Category_Translation]</Value>
-      </Property>
-      <Property>
-        <Name>TableInfoObjectType</Name>
-        <Value
-          type="q4:int">0</Value>
-      </Property>
-      <Property>
-        <Name>DataSourceViewID</Name>
-      </Property>
-    </Properties>
-  </PipelineComponentMetadata>
   <PipelineComponentMetadata
     design-time-name="Package\Data Flow Task\Staging Products">
     <Properties>
@@ -1284,6 +1286,29 @@ where [refTable].[product_category_name] = ?</property>
         <Name>TableInfoObjectType</Name>
         <Value
           type="q2:string">Table</Value>
+      </Property>
+    </Properties>
+  </PipelineComponentMetadata>
+  <PipelineComponentMetadata
+    design-time-name="Package\Data Flow Task\Lookup Category Translation">
+    <Properties>
+      <Property>
+        <Name>OverwriteParamsSQLProp</Name>
+        <Value
+          type="q2:string">false</Value>
+      </Property>
+      <Property>
+        <Name>UsedTableName</Name>
+        <Value
+          type="q3:string">[stg].[Product_Category_Translation]</Value>
+      </Property>
+      <Property>
+        <Name>TableInfoObjectType</Name>
+        <Value
+          type="q4:string">0</Value>
+      </Property>
+      <Property>
+        <Name>DataSourceViewID</Name>
       </Property>
     </Properties>
   </PipelineComponentMetadata>
